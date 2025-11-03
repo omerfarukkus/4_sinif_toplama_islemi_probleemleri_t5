@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toplama Problemleri Testi</title>
+    <!-- Google Fonts: Quicksand --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Renk Paleti (Görseldeki gibi sabit) */
+            --mavi: #50b3f5;
+            --pembe: #f472b6;
+            --yesil: #92d050;
+            --sari: #f5c542;
+
+            /* Durum Renkleri */
+            --dogru: #4CAF50;
+            --yanlis: #F44336;
+            
+            /* Yeni Tasarım Renkleri */
+            --arkaplan: #f0f4f8; /* Açık mavi/gri arka plan */
+            --kart-arkaplan: #ffffff; /* Beyaz kart */
+            --yazi-rengi: #222; /* Koyu ana yazı rengi */
+            --yazi-rengi-acik: #555; /* İkincil yazı rengi */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: auto; /* Gerektiğinde kaydırmaya izin ver */
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            /* YENİ: Sade ve açık renk arka plan */
+            background-color: var(--arkaplan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* YENİ: Ana Test Kartı */
+        .quiz-container {
+            width: 100%;
+            max-width: 500px; /* Daha geniş, daha modern */
+            background-color: var(--kart-arkaplan);
+            border-radius: 24px; /* Yumuşak kenarlar */
+            padding: clamp(20px, 5vw, 30px); /* Esnek iç boşluk */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); /* Yumuşak gölge */
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Eski .telefon-cerceve ve .ekran stilleri kaldırıldı */
+
+
+        /* Üst bar: Canlar ve Soru Sayacı */
+        .ust-bilgi {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--yazi-rengi-acik); 
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--arkaplan); /* İnce ayırıcı */
+            margin-bottom: 20px;
+        }
+
+        #canlar {
+            font-size: 1.5rem; /* Kalem emojileri boyutu */
+            display: flex;
+            gap: 5px;
+        }
+
+        #canlar span {
+            transition: opacity 0.3s ease;
+        }
+
+        #soru-sayaci {
+            font-size: 1.1rem; 
+            font-weight: 700;
+            background-color: #eef2f7; /* Arka plana uygun hafif ton */
+            color: var(--yazi-rengi); 
+            padding: 8px 14px;
+            border-radius: 12px;
+        }
+
+        /* Soru metni alanı */
+        #soru-alani {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px 0;
+            min-height: 120px; /* Soru için minimum yükseklik */
+        }
+
+        #soru-metni {
+            color: var(--yazi-rengi);
+            font-size: clamp(1.5rem, 4vw, 1.8rem); 
+            font-weight: 700;
+            line-height: 1.5;
+            padding: 0 5px; 
+        }
+
+        /* Uyarı Alanı */
+        #uyari-alani {
+            height: 40px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        #uyari-metni {
+            font-size: 1.5rem; 
+            font-weight: 700;
+            visibility: hidden; 
+        }
+
+        #uyari-metni.dogru {
+            color: var(--dogru);
+            visibility: visible;
+        }
+
+        #uyari-metni.yanlis {
+            color: var(--yanlis);
+            visibility: visible;
+        }
+
+
+        /* Seçeneklerin ızgarası */
+        #secenekler {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .secenek {
+            border: none;
+            border-radius: 16px; /* Modern yuvarlaklık */
+            padding: clamp(18px, 5vw, 22px); 
+            font-size: clamp(1.4rem, 4.5vw, 1.7rem); 
+            font-weight: 700;
+            color: #ffffff; /* Renkli buton üzeri beyaz yazı */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Çok hafif gölge */
+            line-height: 1.2;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Renk atamaları (Sabitlendi) */
+        .secenek[data-color="1"] { background-color: var(--mavi); } 
+        .secenek[data-color="2"] { background-color: var(--pembe); }
+        .secenek[data-color="3"] { background-color: var(--yesil); }
+        .secenek[data-color="4"] { background-color: var(--sari); }
+
+
+        .secenek:not(:disabled):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .secenek:disabled {
+            cursor: not-allowed;
+            opacity: 0.8; 
+        }
+
+        /* Seçim sonrası durumlar */
+        .secenek.dogru {
+            background-color: var(--dogru) !important;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--dogru);
+            color: white; 
+        }
+
+        .secenek.yanlis {
+            background-color: var(--yanlis) !important;
+            opacity: 0.9;
+            color: white; 
+        }
+        
+        .secenek.soluk {
+            opacity: 0.5; 
+            transform: scale(0.95); /* Hafifçe küçült */
+        }
+
+        /* Sonuç Ekranı (Modal) */
+        #sonuc-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Daha yumuşak modal arka planı */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #sonuc-modal.goster {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sonuc-kutu {
+            background-color: var(--kart-arkaplan);
+            padding: 30px 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: var(--yazi-rengi); 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        #sonuc-modal.goster .sonuc-kutu {
+            transform: scale(1);
+        }
+
+        .sonuc-kutu h2 {
+            font-size: 2.2rem; 
+            margin-bottom: 10px;
+            color: var(--yazi-rengi);
+        }
+
+        .sonuc-kutu p {
+            font-size: 1.5rem; 
+            margin-bottom: 25px;
+            color: var(--yazi-rengi-acik);
+        }
+
+        #yeniden-basla-btn {
+            background-color: var(--yesil); 
+            color: white; 
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 1.1rem; 
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        #yeniden-basla-btn:hover {
+            background-color: #79a842; 
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- YENİ: Sade quiz kartı -->
+    <div class="quiz-container">
+        
+        <!-- Üst Bilgi Alanı --><div class="ust-bilgi">
+            <div id="canlar">
+                <!-- Canlar (kalemler) JavaScript ile eklenecek --></div>
+            <div id="soru-sayaci">1/12</div>
+        </div>
+
+        <!-- Soru Alanı --><div id="soru-alani">
+            <p id="soru-metni">Test başlıyor...</p>
+        </div>
+
+        <!-- Doğru/Yanlış Uyarı Alanı --><div id="uyari-alani">
+            <p id="uyari-metni"></p>
+        </div>
+
+        <!-- Seçenekler Alanı --><div id="secenekler">
+            <!-- Seçenekler JavaScript ile eklenecek --></div>
+
+    </div>
+    <!-- .quiz-container sonu -->
+
+    <!-- Sonuç Ekranı (Modal) --><div id="sonuc-modal">
+        <div class="sonuc-kutu">
+            <h2 id="sonuc-baslik">Test Bitti!</h2>
+            <p id="sonuc-metin">Skorunuz: 12/12</p>
+            <button id="yeniden-basla-btn">Yeniden Başla</button>
+        </div>
+    </div>
+
+    <script>
+        const tumSorular = [
+            // Sorular aynı kalıyor
+            { soru: "Bir manav sabah 1.245 kilo elma, öğleden sonra 2.368 kilo armut sattı. Toplam kaç kilo meyve satmıştır?", secenekler: ["3613", "3523", "3623", "3513"], dogru: 2 }, // 3613
+            { soru: "Okul kütüphanesinde 3.325 hikâye kitabı ve 4.472 roman vardır. Kütüphanede toplam kaç kitap vardır?", secenekler: ["7797", "7687", "7897", "7787"], dogru: 0 }, // 7797
+            { soru: "Bir çiftçi bu hafta 2.648 kilo domates, geçen hafta 3.379 kilo biber topladı. Toplam kaç kilo ürün toplamıştır?", secenekler: ["6017", "6127", "6027", "6037"], dogru: 2 }, // 6027
+            { soru: "Bir otobüste 2.185 erkek, 1.416 kadın yolcu vardı. Otobüste toplam kaç yolcu vardır?", secenekler: ["3501", "3611", "3601", "3591"], dogru: 1 }, // 3601
+            { soru: "Mehmet sabah 1.132, akşam 2.245 sayfa kitap okudu. Mehmet toplam kaç sayfa okudu?", secenekler: ["3377", "3267", "3367", "3477"], dogru: 2 }, // 3377
+            { soru: "Bir kırtasiyede 2.275 mavi kalem, 3.336 kırmızı kalem satıldı. Toplam kaç kalem satılmıştır?", secenekler: ["5611", "5721", "5511", "5621"], dogru: 0 }, // 5611
+            { soru: "Bir okulda 1.248 kız, 2.326 erkek öğrenci vardır. Okuldaki toplam öğrenci sayısı kaçtır?", secenekler: ["3574", "3684", "3584", "3564"], dogru: 2 }, // 3574
+            { soru: "Bir marangoz sabah 3.425, öğleden sonra 2.358 tahta kesti. Toplam kaç tahta kesmiştir?", secenekler: ["5773", "5883", "5683", "5783"], dogru: 0 }, // 5783
+            { soru: "Bir çiftçi 2.486 kilo patates, 3.273 kilo soğan topladı. Toplam kaç kilo sebze toplamıştır?", secenekler: ["5759", "5659", "5749", "5869"], dogru: 0 }, // 5759
+            { soru: "Pazarda sabah 3.365, öğleden sonra 4.528 kilo karpuz satıldı. Toplam kaç kilo karpuz satılmıştır?", secenekler: ["7893", "7903", "7883", "7913"], dogru: 1 }, // 7893
+            { soru: "Bir mağazada pazartesi 2.284, salı günü 3.415 ayakkabı satıldı. Toplam kaç ayakkabı satılmıştır?", secenekler: ["5699", "5709", "5689", "5799"], dogru: 1 }, // 5699
+            { soru: "Bir okulda 1.278 öğrenci sabahçı, 2.362 öğrenci öğlencidir. Toplam öğrenci sayısı kaçtır?", secenekler: ["3640", "3540", "3740", "3650"], dogru: 0 }, // 3640
+            { soru: "Ali 1.153 TL, Ayşe 2.247 TL harçlık biriktirdi. İkisinin toplam parası kaç TL’dir?", secenekler: ["3400", "3390", "3300", "3410"], dogru: 0 }, // 3400
+            { soru: "Bir otelde 2.436 kişi sabah, 3.254 kişi akşam konakladı. Toplam kaç kişi otelde kalmıştır?", secenekler: ["5690", "5790", "5680", "5780"], dogru: 0 }, // 5690
+            { soru: "Bir bahçeye 2.215 elma fidanı, 1.487 armut fidanı dikildi. Toplam kaç fidan dikilmiştir?", secenekler: ["3702", "3692", "3802", "3712"], dogru: 0 }, // 3702
+            { soru: "Bir bakkal bir günde 3.374 litre süt, 2.429 litre ayran sattı. Toplam kaç litre içecek satılmıştır?", secenekler: ["5803", "5793", "5813", "5903"], dogru: 0 }, // 5803
+            { soru: "Bir çiftçi sabah 2.326, akşam 1.287 yumurta topladı. Toplam kaç yumurta toplamıştır?", secenekler: ["3613", "3503", "3603", "3623"], dogru: 0 }, // 3613
+            { soru: "Bir mağazada 3.438 tişört, 2.257 pantolon satılmıştır. Toplam kaç ürün satılmıştır?", secenekler: ["5695", "5595", "5795", "5685"], dogru: 0 }, // 5695
+            { soru: "Bir şehirde geçen ay 4.426 turist, bu ay 3.537 turist geldi. Toplam kaç turist gelmiştir?", secenekler: ["7963", "7863", "8063", "7953"], dogru: 0 }, // 7963
+            { soru: "Bir sinemada sabah 2.284, akşam 3.426 bilet satıldı. Toplam kaç bilet satılmıştır?", secenekler: ["5710", "5800", "5720", "5610"], dogru: 0 }, // 5710
+            { soru: "Bir markette 3.376 paket süt, 2.284 paket yoğurt satıldı. Toplam kaç paket ürün satıldı?", secenekler: ["5660", "5760", "5560", "5650"], dogru: 0 }, // 5660
+            { soru: "Okulda 1.245 üçüncü sınıf, 2.384 dördüncü sınıf öğrencisi vardır. Toplam öğrenci sayısı kaçtır?", secenekler: ["3629", "3519", "3619", "3529"], dogru: 0 }, // 3629
+            { soru: "Bir otobüs firması sabah 2.318, öğleden sonra 1.426 yolcu taşıdı. Toplam kaç yolcu taşınmıştır?", secenekler: ["3744", "3844", "3734", "3644"], dogru: 0 }, // 3744
+            { soru: "Bir fabrika sabah 3.246 kutu, akşam 4.378 kutu üretti. Toplam kaç kutu üretilmiştir?", secenekler: ["7624", "7514", "7614", "7524"], dogru: 0 }, // 7624
+            { soru: "Bir öğrenci ilk sınavdan 2.285, ikinci sınavdan 3.468 puan aldı. Toplam puanı kaçtır?", secenekler: ["5753", "5853", "5743", "5653"], dogru: 0 }, // 5753
+            { soru: "Bir fırında sabah 2.384 ekmek, öğleden sonra 3.456 ekmek pişirildi. Toplam kaç ekmek pişirildi?", secenekler: ["5840", "5940", "5740", "5850"], dogru: 0 }, // 5840
+            { soru: "Bir spor salonuna sabah 1.328, akşam 2.467 kişi geldi. Toplam kaç kişi geldi?", secenekler: ["3795", "3895", "3785", "3695"], dogru: 0 }, // 3795
+            { soru: "Bir parkta 2.238 kırmızı, 3.462 sarı çiçek vardır. Parkta toplam kaç çiçek vardır?", secenekler: ["5700", "5690", "5800", "5790"], dogru: 0 }, // 5700
+            { soru: "Bir mağazada 3.436 tişört, 2.354 pantolon vardır. Mağazada toplam kaç ürün vardır?", secenekler: ["5790", "5890", "5690", "5780"], dogru: 0 }, // 5790
+            { soru: "Bir okulda geçen yıl 2.326, bu yıl 4.482 öğrenci kayıt oldu. Toplam öğrenci sayısı kaçtır?", secenekler: ["6808", "6798", "6788", "6818"], dogru: 0 }, // 6808
+            { soru: "Bir çiftçi tarlasına 2.426 kilo buğday, 3.367 kilo arpa ekti. Toplam kaç kilo tohum ekmiştir?", secenekler: ["5793", "5803", "5783", "5693"], dogru: 0 }, // 5793
+            { soru: "Bir kütüphaneye 1.275 roman, 3.438 hikâye kitabı geldi. Toplam kaç kitap gelmiştir?", secenekler: ["4713", "4813", "4703", "4613"], dogru: 0 }, // 4713
+            { soru: "Bir mağazada sabah 2.428, öğleden sonra 3.357 oyuncak satıldı. Toplam kaç oyuncak satılmıştır?", secenekler: ["5785", "5685", "5885", "5775"], dogru: 0 }, // 5785
+            { soru: "Elif 1.238 TL, Efe 2.465 TL biriktirdi. İkisinin toplam parası kaç TL’dir?", secenekler: ["3703", "3693", "3603", "3713"], dogru: 0 }, // 3703
+            { soru: "Bir fırıncı 2.326 simit, 3.472 poğaça yaptı. Toplam kaç ürün yapmıştır?", secenekler: ["5798", "5898", "5698", "5788"], dogru: 0 }, // 5798
+            { soru: "Bir otobüsle sabah 2.276, akşam 3.342 kişi taşındı. Toplam kaç kişi taşındı?", secenekler: ["5618", "5718", "5628", "5518"], dogru: 0 }, // 5618
+            { soru: "Bir okulda 2.248 kız öğrenci, 3.357 erkek öğrenci vardır. Okulda toplam kaç öğrenci vardır?", secenekler: ["5605", "5705", "5505", "5615"], dogru: 0 }, // 5605
+            { soru: "Bir markette 3.245 paket makarna, 2.428 paket pirinç vardır. Toplam kaç paket vardır?", secenekler: ["5673", "5773", "5663", "5573"], dogru: 0 }, // 5673
+            { soru: "Bir çiftçi 3.386 kilo elma, 2.248 kilo armut topladı. Toplam kaç kilo meyve toplamıştır?", secenekler: ["5634", "5734", "5534", "5644"], dogru: 0 }, // 5634
+            { soru: "Bir bakkal sabah 2.435 şeker, akşam 3.328 çikolata sattı. Toplam kaç ürün satılmıştır?", secenekler: ["5763", "5653", "5753", "5663"], dogru: 0 }, // 5763
+            { soru: "Bir otelde 1.254 oda doluydu. 3.435 kişi daha geldi. Otelde toplam kaç kişi kaldı?", secenekler: ["4689", "4599", "4789", "4679"], dogru: 0 }, // 4689
+            { soru: "Bir okulda 1.126 öğrenci tiyatroya, 2.268 öğrenci sinemaya gitti. Toplam kaç öğrenci etkinliğe katıldı?", secenekler: ["3394", "3494", "3384", "3484"], dogru: 0 }, // 3394
+            { soru: "Bir mağazada 3.342 elbise, 2.456 ceket satıldı. Toplam kaç ürün satılmıştır?", secenekler: ["5798", "5688", "5788", "5898"], dogru: 0 }, // 5798
+            { soru: "Bir öğrenci birinci testte 2.385, ikinci testte 3.486 puan aldı. Toplam puanı kaçtır?", secenekler: ["5871", "5971", "5861", "5771"], dogru: 0 }, // 5871
+            { soru: "Bir köyde 2.345 koyun, 3.278 keçi vardır. Köyde toplam kaç hayvan vardır?", secenekler: ["5623", "5723", "5613", "5523"], dogru: 0 }, // 5623
+            { soru: "Bir hastanede 2.264 kadın, 3.389 erkek hasta vardır. Hastanedeki toplam hasta sayısı kaçtır?", secenekler: ["5653", "5753", "5643", "5553"], dogru: 0 }, // 5653
+            { soru: "Bir çiftçi sabah 1.214 yumurta, öğleden sonra 2.325 yumurta topladı. Toplam kaç yumurta toplamıştır?", secenekler: ["3539", "3439", "3549", "3449"], dogru: 0 }, // 3539
+            { soru: "Bir okul kermesinde 2.285 TL, ertesi gün 3.436 TL para toplandı. Toplam kaç TL toplanmıştır?", secenekler: ["5721", "5611", "5821", "5731"], dogru: 0 }, // 5721
+            { soru: "Bir mağazada pazartesi 2.374, salı 3.425 ürün satıldı. İki günde toplam kaç ürün satılmıştır?", secenekler: ["5799", "5809", "5699", "5789"], dogru: 0 }, // 5799
+            { soru: "Bir parkta 2.254 çam ağacı, 3.368 meşe ağacı vardır. Parkta toplam kaç ağaç vardır?", secenekler: ["5622", "5732", "5612", "5522"], dogru: 0 } // 5622
+        ];
+        // --- YENİ SORULAR SONU ---
+
+        // DOM Elementlerini Seç
+        const soruMetniEl = document.getElementById('soru-metni');
+        const seceneklerEl = document.getElementById('secenekler');
+        const soruSayaciEl = document.getElementById('soru-sayaci');
+        const canlarEl = document.getElementById('canlar');
+        const uyariMetniEl = document.getElementById('uyari-metni');
+        
+        const sonucModalEl = document.getElementById('sonuc-modal');
+        const sonucBaslikEl = document.getElementById('sonuc-baslik');
+        const sonucMetinEl = document.getElementById('sonuc-metin');
+        const yenidenBaslaBtn = document.getElementById('yeniden-basla-btn');
+
+        // Test Değişkenleri
+        let mevcutSoruIndex = 0;
+        let skor = 0;
+        let can = 4; // Görseldeki 4 kaleme karşılık
+        let secilenSorular; // 50 sorudan seçilen 12 tanesi
+        const toplamSoruAdedi = 12; // Her testte gösterilecek soru sayısı
+
+        // Testi Başlatan Ana Fonksiyon
+        function testiBaslat() {
+            mevcutSoruIndex = 0;
+            skor = 0;
+            can = 4;
+            
+            // Yeni sorular listesinden rastgele 12 tane seç
+            secilenSorular = [...tumSorular] // tüm soruların kopyasını al
+                .sort(() => Math.random() - 0.5) // karıştır
+                .slice(0, toplamSoruAdedi); // ilk 12'sini al
+
+            sonucModalEl.classList.remove('goster');
+            canlariGuncelle();
+            soruyuGoster();
+        }
+
+        // Canları (Kalemleri) Güncelle
+        function canlariGuncelle() {
+            canlarEl.innerHTML = ''; // İçeriği temizle
+            for (let i = 0; i < 4; i++) {
+                const kalem = document.createElement('span');
+                kalem.textContent = '✏️';
+                // Kalan can sayısından azsa, kalemi soluklaştır
+                if (i >= can) {
+                    kalem.style.opacity = '0.3';
+                }
+                canlarEl.appendChild(kalem);
+            }
+        }
+
+        // Ekrana Soruyu Yükle
+        function soruyuGoster() {
+            // Mevcut soru bittiyse veya can kalmadıysa testi bitir
+            if (mevcutSoruIndex >= secilenSorular.length || can <= 0) {
+                testiBitir();
+                return;
+            }
+
+            // Seçenekleri temizle
+            seceneklerEl.innerHTML = '';
+            
+            // Uyarı metnini temizle
+            uyariMetniEl.textContent = '';
+            uyariMetniEl.className = '';
+
+            const mevcutSoru = secilenSorular[mevcutSoruIndex];
+            
+            // Soru metnini ve sayacı güncelle
+            soruMetniEl.textContent = mevcutSoru.soru;
+            soruSayaciEl.textContent = `${mevcutSoruIndex + 1}/${secilenSorular.length}`;
+
+            // --- DEĞİŞEN LOGIC: Sabit Renk, Karışık Cevap ---
+            
+            // 1. Doğru cevabın index'ini al
+            const dogruIndex = mevcutSoru.dogru;
+            
+            // 2. Seçenekleri, metin ve doğruluk durumu içeren objelere dönüştür
+            let karisikSecenekler = mevcutSoru.secenekler.map((secenek, index) => ({
+                text: secenek,
+                isCorrect: index === dogruIndex
+            }));
+
+            // 3. Bu obje dizisini karıştır
+            karisikSecenekler.sort(() => Math.random() - 0.5);
+            
+            // 4. Karıştırılmış diziyi ekrana bas
+            karisikSecenekler.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('secenek');
+                button.textContent = option.text;
+                
+                // Renkleri sabit tut (1: Mavi, 2: Pembe, 3: Yeşil, 4: Sarı)
+                button.dataset.color = index + 1; 
+                
+                // Doğruluk bilgisini butonda sakla
+                button.dataset.isCorrect = option.isCorrect;
+                
+                button.addEventListener('click', secimiKontrolEt);
+                seceneklerEl.appendChild(button);
+            });
+            // --- LOGIC SONU ---
+        }
+
+        // Kullanıcının Seçimini Kontrol Et
+        function secimiKontrolEt(e) {
+            const secilenButon = e.target;
+            const isCorrect = secilenButon.dataset.isCorrect === 'true';
+
+            // Tüm butonları pasif yap
+            const tumButonlar = seceneklerEl.querySelectorAll('.secenek');
+            tumButonlar.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Kontrol et
+            if (isCorrect) {
+                // Doğru cevap
+                secilenButon.classList.add('dogru');
+                skor++;
+                
+                // Uyarı ver
+                uyariMetniEl.textContent = "Doğru!";
+                uyariMetniEl.className = 'dogru';
+
+                // Diğerlerini soluklaştır
+                tumButonlar.forEach(btn => {
+                    if (btn !== secilenButon) {
+                        btn.classList.add('soluk');
+                    }
+                });
+            } else {
+                // Yanlış cevap
+                secilenButon.classList.add('yanlis');
+                can--;
+                canlariGuncelle();
+                
+                // Uyarı ver
+                uyariMetniEl.textContent = "Yanlış!";
+                uyariMetniEl.className = 'yanlis';
+                
+                // Doğru cevabı bul ve göster
+                const dogruButon = seceneklerEl.querySelector('.secenek[data-isCorrect="true"]');
+                
+                if (dogruButon) {
+                    dogruButon.classList.add('dogru');
+                }
+                
+                // Yanlış ve doğru dışındakileri soluklaştır
+                tumButonlar.forEach(btn => {
+                    if (btn !== secilenButon && (!dogruButon || btn !== dogruButon)) {
+                        btn.classList.add('soluk');
+                    }
+                });
+            }
+
+            // Sonraki soruya geçmek için bekle
+            setTimeout(() => {
+                mevcutSoruIndex++;
+                soruyuGoster();
+            }, 1500); // 1.5 saniye bekle
+        }
+
+        // Testi Bitir ve Sonucu Göster
+        function testiBitir() {
+            if (can <= 0) {
+                sonucBaslikEl.textContent = "Kaybettiniz!";
+                sonucMetinEl.textContent = `Tüm canlarınızı kullandınız. Skorunuz: ${skor}/${secilenSorular.length}`;
+            } else {
+                sonucBaslikEl.textContent = "Tebrikler!";
+                sonucMetinEl.textContent = `Testi tamamladınız. Skorunuz: ${skor}/${secilenSorular.length}`;
+            }
+            sonucModalEl.classList.add('goster');
+        }
+
+        // Olay İzleyicileri
+        document.addEventListener('DOMContentLoaded', testiBaslat);
+        yenidenBaslaBtn.addEventListener('click', testiBaslat);
+
+    </script>
+</body>
+</html>
+
